@@ -92,6 +92,14 @@ def run(argv, *, cwd, timeout, env=None):
 REPO = Path(__file__).resolve().parents[1]
 
 
+def guidance():
+    """LatentSync classifier-free guidance (LVS_GUIDANCE, default 1.5; higher follows the audio harder)."""
+    value = float(os.environ.get("LVS_GUIDANCE", "1.5"))
+    if not 1.0 <= value <= 4.0:
+        raise ValueError("LVS_GUIDANCE must be between 1.0 and 4.0")
+    return value
+
+
 def cuda(jobs, work):
     """Local NVIDIA GPU: run cloud/latentsync_batch.py inside a LatentSync checkout."""
     checkout = env_path("LATENTSYNC_ROOT")
@@ -107,7 +115,8 @@ def cuda(jobs, work):
     command = [os.environ.get("LATENTSYNC_PYTHON", sys.executable), str(REPO / "cloud/latentsync_batch.py"),
                str(work / "jobs.json"), "--ckpt", str(checkpoint),
                "--config", os.environ.get("LATENTSYNC_CONFIG", "configs/unet/stage2_512.yaml"),
-               "--steps", str(number("LVS_STEPS", 20, 1, 100)), "--seed", str(number("LVS_SEED", 1247, 0, 2**32 - 1))]
+               "--steps", str(number("LVS_STEPS", 20, 1, 100)), "--seed", str(number("LVS_SEED", 1247, 0, 2**32 - 1)),
+               "--guidance", str(guidance())]
     if os.environ.get("LVS_DEEPCACHE", "1") == "1":
         command.append("--deepcache")
     if not fix:
