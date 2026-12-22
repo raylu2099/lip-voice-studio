@@ -6,6 +6,8 @@ Make a talking-head shot say a new script: your cloned voice reads the text, and
 
 > **Four-way comparison** on the maintainer's own footage (AI-generated, shown with the speaker's consent). Left to right: source, Wav2Lip, LatentSync 1.6, MuseTalk 1.5, this tool. [Video with sound](https://github.com/raylu2099/lip-voice-studio/releases/download/v0.1.0/four-way-comparison.mp4) · [method and scores](benchmarks/2026-12-21-four-way.md)
 >
+> **20-second follow-up**, stock LatentSync 1.6 vs this tool only (same disclaimer): [video with sound](https://github.com/raylu2099/lip-voice-studio/releases/download/v0.1.0/two-way-20s-comparison.mp4) · [method and scores](benchmarks/2026-12-22-two-way-20s.md)
+>
 > ![Lower face at frame 55: source, Wav2Lip, LatentSync, MuseTalk, lip-voice-studio](https://github.com/raylu2099/lip-voice-studio/releases/download/v0.1.0/four-way-lower-face-frame-55.png)
 
 ```sh
@@ -101,6 +103,7 @@ Not yet tested: the local CUDA path on a Linux NVIDIA machine, English or other 
 
 Known issues:
 - Mouth movement can be smaller than the speech calls for; in a blind comparison one reviewer marked it under-articulated ([benchmarks/2026-12-21-four-way.md](benchmarks/2026-12-21-four-way.md)).
+- In short pauses the mouth does not always close; on a 20-second clip one reviewer failed it on pauses ([benchmarks/2026-12-22-two-way-20s.md](benchmarks/2026-12-22-two-way-20s.md)).
 - The face check uses the same detector and size limits as the lip-sync model's own locator, but the two run different MediaPipe versions (local vs. GPU image), so a borderline frame can still pass the check and fail on the GPU. A face that is very small in the frame is the usual cause; shoot closer or crop first.
 - QC compares chin colour with the source on points right on the chin. A dark, high collar that touches the chin can push that reading over the limit even when the shot looks fine: look at it and rerun with `--accept-qc`.
 
