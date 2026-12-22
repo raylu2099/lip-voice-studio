@@ -6,6 +6,8 @@
 
 > **四方对比**，用的是作者本人的片段（AI 合成，本人授权演示）。从左到右：原片、Wav2Lip、LatentSync 1.6、MuseTalk 1.5、本工具。[带声音的视频](https://github.com/raylu2099/lip-voice-studio/releases/download/v0.1.0/four-way-comparison.mp4) · [方法和评分](benchmarks/2026-12-21-four-way.md)
 >
+> **20 秒加长对比**，只比 LatentSync 1.6 原版和本工具（同样是 AI 合成，本人授权演示）：[带声音的视频](https://github.com/raylu2099/lip-voice-studio/releases/download/v0.1.0/two-way-20s-comparison.mp4) · [方法和评分](benchmarks/2026-12-22-two-way-20s.md)
+>
 > ![第 55 帧下半脸：原片、Wav2Lip、LatentSync、MuseTalk、lip-voice-studio](https://github.com/raylu2099/lip-voice-studio/releases/download/v0.1.0/four-way-lower-face-frame-55.png)
 
 ```sh
@@ -101,6 +103,7 @@ python3 studio.py run --face 底片.mp4 --ref 参考音.wav --ref-text 参考音
 
 已知问题：
 - 嘴可能张得比语音需要的小；盲评里一位评审判为“嘴型幅度不足”（见 [benchmarks/2026-12-21-four-way.md](benchmarks/2026-12-21-four-way.md)）。
+- 短停顿时嘴不一定合上；20 秒对比里一位评审因此判“停顿”不合格（见 [benchmarks/2026-12-22-two-way-20s.md](benchmarks/2026-12-22-two-way-20s.md)）。
 - 验脸用的检测器和尺寸限制与改嘴模型自己的认脸一致，但本机和显卡镜像的 MediaPipe 版本不同，处在临界的帧仍可能验脸通过、上显卡后报 Face not detected。常见原因是脸在画面里太小；请拍近一些或先裁切。
 - 质检拿下巴上的几个点和底片比颜色。深色高领贴着下巴时，这一项可能超限误报，画面其实没问题：看过确认后加 `--accept-qc` 重跑。
 
