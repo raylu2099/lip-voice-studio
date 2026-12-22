@@ -15,7 +15,7 @@ Settings (environment variables on the machine that runs `modal run`):
   LVS_MODAL_GPU      GPU type, default L40S (needs >= 18 GB VRAM)
   LVS_MODAL_VOLUME   name of a Modal Volume holding your own fine-tuned UNet
   LVS_MODAL_CKPT     path of that checkpoint inside the volume, e.g. my_unet.pt
-  LVS_STEPS, LVS_SEED, LVS_DEEPCACHE=0, LVS_NO_FIX=1   inference options
+  LVS_STEPS, LVS_SEED, LVS_GUIDANCE, LVS_DEEPCACHE=0, LVS_NO_FIX=1   inference options
 To use your own weights: `modal volume create lvs-weights`, then
 `modal volume put lvs-weights my_unet.pt my_unet.pt`, then set
 LVS_MODAL_VOLUME=lvs-weights LVS_MODAL_CKPT=my_unet.pt.
@@ -66,7 +66,9 @@ image = (
         f"curl -fsSL '{LANDMARKER_URL}' -o /models/face_landmarker.task",
         f"echo '{LANDMARKER_SHA256}  /models/face_landmarker.task' | sha256sum -c")
     .env({"HF_HUB_OFFLINE": "1", "LVS_LATENTSYNC": "/ls", "LVS_GFPGAN": "/models/GFPGANv1.4.pth",
-          "LVS_LANDMARKER": "/models/face_landmarker.task", "LATENTSYNC_MP_MODEL": "/models/face_landmarker.task"})
+          "LVS_LANDMARKER": "/models/face_landmarker.task", "LATENTSYNC_MP_MODEL": "/models/face_landmarker.task",
+          # the container re-reads this file: it must see the same volume list as the caller
+          "LVS_MODAL_VOLUME": E("LVS_MODAL_VOLUME", "")})
     .add_local_dir(str(HERE / "cloud"), "/opt/lvs/cloud")
 )
 volumes = {"/weights": modal.Volume.from_name(E("LVS_MODAL_VOLUME"))} if E("LVS_MODAL_VOLUME") else {}
@@ -88,7 +90,8 @@ def lipsync(jobs, options):
     (work / "jobs.json").write_text(json.dumps(local))
     ckpt = f"/weights/{options['ckpt']}" if options.get("ckpt") else "checkpoints/latentsync_unet.pt"
     cmd = ["python", "/opt/lvs/cloud/latentsync_batch.py", str(work / "jobs.json"), "--ckpt", ckpt,
-           "--config", "configs/unet/stage2_512.yaml", "--steps", str(options["steps"]), "--seed", str(options["seed"])]
+           "--config", "configs/unet/stage2_512.yaml", "--steps", str(options["steps"]), "--seed", str(options["seed"]),
+           "--guidance", str(options.get("guidance", 1.5))]
     if options["deepcache"]:
         cmd.append("--deepcache")
     if options["no_fix"]:
@@ -102,7 +105,7 @@ def lipsync(jobs, options):
 @app.local_entrypoint()
 def main(jobs: str):
     spec = json.loads(pathlib.Path(jobs).read_text(encoding="utf-8"))
-    options = {"ckpt": E("LVS_MODAL_CKPT"), "steps": int(E("LVS_STEPS", "20")), "seed": int(E("LVS_SEED", "1247")),
+    options = {"ckpt": E("LVS_MODAL_CKPT"), "steps": int(E("LVS_STEPS", "20")), "seed": int(E("LVS_SEED", "1247")), "guidance": float(E("LVS_GUIDANCE", "1.5")),
                "deepcache": E("LVS_DEEPCACHE", "1") == "1", "no_fix": E("LVS_NO_FIX") == "1"}
     if options["ckpt"] and not E("LVS_MODAL_VOLUME"):
         raise SystemExit("LVS_MODAL_CKPT needs LVS_MODAL_VOLUME (the volume that holds it)")

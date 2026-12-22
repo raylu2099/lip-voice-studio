@@ -60,6 +60,7 @@ export LVS_GFPGAN=$PWD/GFPGANv1.4.pth LVS_LANDMARKER=$PWD/face_landmarker.task
 | Variable | Default | Meaning |
 |---|---|---|
 | `LVS_STEPS` | 20 | diffusion steps |
+| `LVS_GUIDANCE` | 1.5 | how hard the mouth follows the audio, 1.0–4.0. On one 20 s test clip 2.0 opened the mouth more on speech and tracked loudness better; 2.5 looked exaggerated (pursed lips) and darkened the chin more |
 | `LVS_SEED` | 1247 | random seed |
 | `LVS_DEEPCACHE` | 1 | `0` turns DeepCache off (slower, sometimes cleaner) |
 | `LVS_NO_FIX` | unset | `1` skips GFPGAN mouth repair |

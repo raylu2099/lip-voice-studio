@@ -356,7 +356,7 @@ def do_sync(a, speech, speech_key, st):
     lips_audio = st.work / "speech16k.wav"
     capture_speech(speech, lips_audio, rate=16000)
     rendered = st.work / "rendered.mp4"
-    env_keys = ("LVS_LIP_MODE", "LVS_MODAL_CKPT", "LATENTSYNC_CKPT", "LVS_STEPS", "LVS_SEED", "LVS_NO_FIX")
+    env_keys = ("LVS_LIP_MODE", "LVS_MODAL_CKPT", "LATENTSYNC_CKPT", "LVS_STEPS", "LVS_SEED", "LVS_NO_FIX", "LVS_GUIDANCE")
     k_lip = key_of(k_face, speech_key, sha(local(a.lip_backend)), *[os.getenv(k, "") for k in env_keys])
     if not st.done("lip", k_lip, rendered):
         rendered.unlink(missing_ok=True)
